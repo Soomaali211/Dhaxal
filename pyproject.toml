@@ -1,0 +1,14 @@
+[project]
+name = "dhaxal"
+version = "1.0.0"
+description = "Xisaabiyaha Dhaxalka - Shafi'i inheritance calculator"
+requires-python = ">=3.10"
+dependencies = ["flet==0.28.3"]
+
+[tool.flet]
+org = "so.dhaxal"
+product = "Xisaabiyaha Dhaxalka"
+company = "Dhaxal"
+
+[tool.flet.app]
+path = "src"
