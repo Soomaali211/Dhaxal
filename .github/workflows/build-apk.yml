@@ -1,0 +1,48 @@
+name: Build signed APK
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Tests must pass before anything is built
+        run: python -m unittest discover -s tests -v
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Restore release key (from repository secrets)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KS_B64" ]; then
+            echo "::error::Missing secret ANDROID_KEYSTORE_BASE64. Run tools/make_keystore.sh and add the 4 secrets (see README)."
+            exit 1
+          fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "KS_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+      - name: Build and sign the APK
+        env:
+          FLET_ANDROID_SIGNING_KEY_STORE: ${{ env.KS_PATH }}
+          FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          FLET_ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          FLET_ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          pip install "flet==0.28.3"
+          flet build apk --yes
+      - name: Verify the signature (fails the build if the APK is unsigned or debug-signed)
+        run: |
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
+          for f in build/apk/*.apk; do
+            "$APKSIGNER" verify --verbose --print-certs "$f" | tee sig.txt
+            if grep -qi "Android Debug" sig.txt; then echo "::error::APK is debug-signed"; exit 1; fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dhaxal-signed-apk
+          path: build/apk/*.apk
