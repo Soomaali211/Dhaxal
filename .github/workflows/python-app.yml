@@ -1,4 +1,4 @@
-name: Dhaxal Python App
+name: Python Application
 
 on:
   push:
