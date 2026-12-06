@@ -64,7 +64,7 @@ jobs:
           FLET_ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          flet build apk
+          flet build apk --android-signing-key-store "$FLET_ANDROID_SIGNING_KEY_STORE" --android-signing-key-store-password "$FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD" --android-signing-key-alias "$FLET_ANDROID_SIGNING_KEY_ALIAS" --android-signing-key-password "$FLET_ANDROID_SIGNING_KEY_PASSWORD"
 
       - name: Verify APK signature
         shell: bash
