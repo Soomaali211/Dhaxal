@@ -42,5 +42,42 @@ class P(unittest.TestCase):
         self.assertEqual(v["status_code"], "GRANDFATHER WITH SIBLINGS")
         self.assertTrue(all(r["fraction"] == "1/2" for r in v["rows"]))
 
+class PerPerson(unittest.TestCase):
+    CASE = {"WIFE": 2, "FATHER": 1, "MOTHER": 1, "SON": 5}
+    def view(self, lang="en"): return build_result(st(self.CASE, gross=12000), lang)
+    def test_every_person_listed_with_exact_share(self):
+        v = self.view(); rows = {r["code"]: r for r in v["rows"]}
+        self.assertEqual([p["label"] for p in rows["SON"]["persons"]], [f"Son {i}" for i in range(1, 6)])
+        self.assertTrue(all(p["fraction"] == "13/120" and p["amount"] == "1,300.00" for p in rows["SON"]["persons"]))
+        self.assertTrue(all(p["fraction"] == "1/16" and p["amount"] == "750.00" for p in rows["WIFE"]["persons"]))
+        self.assertEqual(len(rows["FATHER"]["persons"]), 1)
+    def test_all_person_amounts_add_up_to_net(self):
+        v = self.view(); tot = sum(float(p["amount"].replace(",", "")) for r in v["rows"] for p in r["persons"])
+        self.assertAlmostEqual(tot, 12000.0, places=2)
+    def test_group_amount_equals_sum_of_persons(self):
+        for r in self.view()["rows"]:
+            self.assertAlmostEqual(float(r["amount"].replace(",", "")), sum(float(p["amount"].replace(",", "")) for p in r["persons"]), places=2)
+    def test_blocked_persons_are_listed_with_zero(self):
+        v = build_result(st({"SON": 1, "FULL_BRO": 3}), "so")
+        bro = [r for r in v["rows"] if r["code"] == "FULL_BRO"][0]
+        self.assertEqual(len(bro["persons"]), 3); self.assertTrue(all(p["fraction"] == "0" for p in bro["persons"]))
+    def test_cents_never_lost_with_thirds(self):
+        v = build_result(st({"DAUGHTER": 3}, gross=100), "en")
+        self.assertEqual(sum(float(p["amount"].replace(",", "")) for p in v["rows"][0]["persons"]), 100.0)
+    def test_derivation_is_generated_from_the_case(self):
+        d = self.view()["derivation"]
+        self.assertEqual(len(d), 5)
+        self.assertIn("240", d[2]["body"])           # base 24 x10 for 2 wives and 5 sons
+        self.assertIn("240 = 240", d[-1]["body"])
+    def test_derivation_changes_with_case(self):
+        a = build_result(st({"SON": 1, "DAUGHTER": 1}), "en")["derivation"]
+        b = build_result(st({"SON": 5, "DAUGHTER": 5}), "en")["derivation"]
+        self.assertNotEqual(a[-1]["body"], b[-1]["body"])
+    def test_no_derivation_when_review(self):
+        self.assertEqual(build_result(st({"DAUGHTER": 1}, agnates=None), "en")["derivation"], [])
+    def test_report_lists_each_person(self):
+        s = st(self.CASE); r = text_report(s, build_result(s, "so"), "so")
+        self.assertIn("Wiil 5: 13/120", r); self.assertIn("Xaas 2: 1/16", r)
+
 if __name__ == "__main__":
     unittest.main()

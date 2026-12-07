@@ -9,7 +9,7 @@ from engine import net_estate
 from engine.rules import MAX_COUNT
 from i18n import LANGS, RTL, t, tr, STATUS
 from presenter import build_result, visible_fields, text_report
-from i18n import HEIRS
+from i18n import HEIRS, D
 
 GREEN, GREEN_DARK, GREEN_TINT = "#1B7F4B", "#0F5A34", "#E6F3EB"
 INK, MUTED, LINE, WHITE = "#16241C", "#5B6B61", "#D5E3DA", "#FFFFFF"
@@ -176,18 +176,42 @@ class App:
                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                 *([ft.Row([self.txt(self.T("perperson"), 12, MUTED), self.txt(r["per_person"], 13)],
                           alignment=ft.MainAxisAlignment.SPACE_BETWEEN)] if r["per_person"] else []),
-                self.txt(r["why"], 13, MUTED)], spacing=6)))
+                self.txt(r["why"], 13, MUTED),
+                *self.person_rows(r)], spacing=6)))
         return [self.section([
             ft.Container(padding=14, border_radius=16, bgcolor=bg,
                          content=self.txt(v["status_text"], 15, fg, "Inter SemiBold")),
             ft.Row([self.txt(self.T("net"), 13, MUTED), self.txt(v["net"], 18, GREEN_DARK, "Inter SemiBold")],
                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
-            *[self.txt(w, 12, AMBER_FG) for w in v["warnings"]], *cards,
+            *[self.txt(w, 12, AMBER_FG) for w in v["warnings"]], *cards, *self.derivation_panel(v),
             ft.Row([self.txt(self.T("total"), 13, MUTED), self.txt(v["total"], 14)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
             self.txt(self.T("ref"), 11, MUTED), self.txt(self.T("disclaimer"), 11, MUTED),
             ft.Row([ft.OutlinedButton(self.T("share"), on_click=lambda e: self.copy_report(v)),
                     ft.OutlinedButton(self.T("history"), on_click=lambda e: self.show_history())], wrap=True),
         ])]
+
+    def person_rows(self, r):
+        """Every individual heir with the exact share he or she received (also shown for blocked heirs)."""
+        if r["count"] < 2:
+            return []
+        rows = [ft.Divider(height=1, color=LINE), self.txt(tr(D, "each", self.lang), 12, MUTED)]
+        for p in r["persons"]:
+            rows.append(ft.Row([ft.Container(self.txt(p["label"], 13), expand=True),
+                                self.txt(p["fraction"], 13, MUTED), self.txt(p["percent"], 12, MUTED),
+                                self.txt(p["amount"], 14, INK, "Inter Medium")], spacing=10))
+        return rows
+
+    def derivation_panel(self, v):
+        """Expandable, case-specific explanation: tap the panel, then any step."""
+        if not v["derivation"]:
+            return []
+        steps = [ft.ExpansionTile(title=self.txt(f"{i}. {s['title']}", 14, GREEN_DARK, "Inter Medium"),
+                                  controls=[ft.Container(self.txt(s["body"], 13, INK), padding=ft.padding.only(left=16, right=16, bottom=12))],
+                                  initially_expanded=False, tile_padding=ft.padding.symmetric(horizontal=8))
+                 for i, s in enumerate(v["derivation"], 1)]
+        return [ft.Container(border_radius=16, border=ft.border.all(1, LINE), content=ft.ExpansionTile(
+            title=self.txt(tr(D, "title", self.lang), 15, GREEN_DARK, "Inter SemiBold"),
+            subtitle=self.txt(tr(D, "hint", self.lang), 12, MUTED), controls=steps, initially_expanded=False))]
 
     # ---------- actions ----------
     def copy_report(self, view):

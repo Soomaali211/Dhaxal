@@ -26,6 +26,10 @@ class Smoke(unittest.TestCase):
     def test_new_case_keeps_language(self):
         a, _ = self.make(); a.set_lang("ar"); a.set_count("SON", 2); a.new_case()
         self.assertEqual(a.s["lang"], "ar"); self.assertEqual(a.s["counts"], {})
+    def test_result_screen_with_many_persons(self):
+        a, page = self.make(); a.set_count("WIFE", 2); a.set_count("FATHER", 1); a.set_count("MOTHER", 1); a.set_count("SON", 5)
+        a.set_money("gross", "12000"); a.set_tri("agnates", {"no"}); a.go(4)
+        self.assertGreater(page.update.call_count, 3)
     def test_money_parsing(self):
         self.assertEqual(str(app_main.num("1,250.50")), "1250.50"); self.assertEqual(str(app_main.num("abc")), "0")
 

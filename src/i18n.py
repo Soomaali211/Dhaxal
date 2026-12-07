@@ -131,3 +131,36 @@ def tr(table: dict, key: str, lang: str) -> str:
 
 def t(key: str, lang: str) -> str:
     return T[key][LANGS.index(lang)]
+
+
+PERSON = {  # singular, used for "Wiil 1, Wiil 2..."
+    "HUSBAND": ("Ninka", "الزوج", "Husband"), "WIFE": ("Xaas", "الزوجة", "Wife"),
+    "FATHER": ("Aabbaha", "الأب", "Father"), "TRUE_GF": ("Awoowaha", "الجد", "Grandfather"),
+    "MOTHER": ("Hooyada", "الأم", "Mother"), "MAT_GM": ("Ayeeyada (hooyo)", "الجدة لأم", "Maternal grandmother"),
+    "PAT_GM": ("Ayeeyada (aabbe)", "الجدة لأب", "Paternal grandmother"),
+    "SON": ("Wiil", "ابن", "Son"), "DAUGHTER": ("Gabadh", "بنت", "Daughter"),
+    "SONS_SON": ("Wiilka wiilka", "ابن الابن", "Son's son"), "SONS_DAU": ("Gabadha wiilka", "بنت الابن", "Son's daughter"),
+    "FULL_BRO": ("Walaal (aabe+hooyo)", "أخ شقيق", "Full brother"), "FULL_SIS": ("Walaashii (aabe+hooyo)", "أخت شقيقة", "Full sister"),
+    "CONS_BRO": ("Walaalka aabbe", "أخ لأب", "Paternal brother"), "CONS_SIS": ("Walaashii aabbe", "أخت لأب", "Paternal sister"),
+    "MAT_SIB": ("Walaal (hooyo)", "أخ/أخت لأم", "Maternal sibling"),
+}
+
+D = {
+    "title": ("Sida loo kala helay", "كيف قُسمت التركة", "How the shares were derived"),
+    "hint": ("Taabo tallaabo kasta si aad u aragto sababta.", "اضغط على كل خطوة لترى السبب.", "Tap each step to see why."),
+    "each": ("Qof kasta wuxuu helay", "ما ناله كل فرد", "What each person received"),
+    "fixed": ("Qaybaha go'an", "الفروض", "Fixed shares"),
+    "resid": ("Hadhaaga", "الباقي", "The residue"),
+    "base": ("Asl iyo tasheeh", "الأصل والتصحيح", "Base and correction"),
+    "units": ("Qaybaha qof kasta", "أسهم كل فرد", "Each person's units"),
+    "check": ("Hubin", "التحقق", "Check"),
+    "special": ("Xaalad gaar ah", "حالة خاصة", "Special case"),
+    "none_fixed": ("Qayb go'an ma jirto.", "لا توجد فروض.", "There are no fixed shares."),
+    "resid_body": ("1 - {fixed} = {res}. Waxaa qaata: {who}.", "1 - {fixed} = {res}. يأخذه: {who}.", "1 - {fixed} = {res}. It goes to: {who}."),
+    "base_k1": ("Asl = {asl}. Tasheeh looma baahna.", "الأصل = {asl}. لا حاجة إلى تصحيح.", "Base = {asl}. No correction needed."),
+    "base_k": ("Asl = {asl}. Qaybaha qaar kuma qaybsamaan si siman, ka dibna ku dhufo {k} -> asl cusub = {n}.",
+               "الأصل = {asl}. بعض الأنصبة لا تنقسم على الرؤوس، فنضرب في {k} فيصير الأصل = {n}.",
+               "Base = {asl}. Some shares do not divide evenly among the heads, so multiply by {k} -> new base = {n}."),
+    "units_line": ("{name}: {u} qayb oo ka mid ah {n} ({each} qof kasta)", "{name}: {u} سهم من {n} ({each} لكل فرد)", "{name}: {u} of {n} units ({each} each)"),
+    "check_body": ("{sum} = {n}  ✓", "{sum} = {n}  ✓", "{sum} = {n}  ✓"),
+}
