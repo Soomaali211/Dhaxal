@@ -13,6 +13,8 @@ def net_estate(gross, funeral=0, debts=0, bequest=0) -> Tuple[F, Dict[str, bool]
     after funeral and debts; a larger bequest needs heirs' consent and is NOT applied here."""
     g, fu, de, be = _f(gross), _f(funeral), _f(debts), _f(bequest)
     warn = {"NEGATIVE_INPUT": min(g, fu, de, be) < 0, "BEQUEST_OVER_THIRD": False, "DEBTS_EXCEED_ESTATE": False}
+    if warn["NEGATIVE_INPUT"]:
+        return F(0), warn
     after = g - fu - de
     if after < 0:
         warn["DEBTS_EXCEED_ESTATE"] = True

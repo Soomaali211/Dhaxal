@@ -78,11 +78,12 @@ def _derivation(entered, persons_frac, res, lang) -> List[Dict]:
 
 
 def build_result(state: Dict, lang: str) -> Dict:
-    counts = {c: int(state["counts"].get(c, 0)) for c in HEIR_CODES}
+    counts = {c: state["counts"].get(c, 0) for c in HEIR_CODES}
     net, warn = net_estate(state.get("gross", 0) or 0, state.get("funeral", 0) or 0,
                            state.get("debts", 0) or 0, state.get("bequest", 0) or 0)
     res = calculate(counts, state["gender"], state.get("treasury"), state.get("agnates"))
-    entered = [h for h in res.heirs if h.count > 0]
+    input_error = warn["NEGATIVE_INPUT"] or res.status == "INPUT ERROR"
+    entered = [h for h in res.heirs if h.count > 0] if not input_error else []
 
     # every individual person gets an exact share; amounts are allocated per person so everything adds up
     person_frac = {f"{h.code}#{i}": h.per_person for h in entered for i in range(1, h.count + 1)}
@@ -111,20 +112,21 @@ def build_result(state: Dict, lang: str) -> Dict:
             "per_person": frac_text(h.per_person) if h.count > 1 else "",
             "amount": money(group_amount), "why": why, "persons": persons,
         })
-    if res.status in STATUS:
-        status_text, level = tr(STATUS, res.status, lang), "ok"
-    elif res.status == "INPUT ERROR":
+    if input_error:
         status_text, level = t("err_msg", lang), "error"
+    elif res.status in STATUS:
+        status_text, level = tr(STATUS, res.status, lang), "ok"
     else:
         status_text, level = t("review_msg", lang), "review"
     warnings = []
+    if warn["NEGATIVE_INPUT"]: warnings.append(t("w_negative_input", lang))
     if warn["BEQUEST_OVER_THIRD"]: warnings.append(t("w_bequest", lang))
     if warn["DEBTS_EXCEED_ESTATE"]: warnings.append(t("w_debts", lang))
-    derivation = _derivation(entered, {k: v for k, v in person_frac.items()}, res, lang) if res.ok else []
+    derivation = _derivation(entered, person_frac, res, lang) if res.ok and not input_error else []
     return {
-        "status_code": res.status, "status_text": status_text, "level": level,
+        "status_code": "INPUT ERROR" if input_error else res.status, "status_text": status_text, "level": level,
         "rows": rows, "net": money(Decimal(net.numerator) / Decimal(net.denominator)),
-        "total": frac_text(res.total), "warnings": warnings, "ok": res.ok,
+        "total": "—" if input_error else frac_text(res.total), "warnings": warnings, "ok": res.ok and not input_error,
         "madhhab": "shafii", "derivation": derivation,
     }
 

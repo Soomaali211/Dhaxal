@@ -78,6 +78,15 @@ class Shafii(unittest.TestCase):
     def test_no_heirs_review(self):
         self.assertTrue(calculate({},"M",False,False).status.startswith("REVIEW"))
 
+    def test_fractional_heir_count_rejected(self):
+        self.assertEqual(calculate({"SON": 1.5}, "M").status, "INPUT ERROR")
+
+    def test_negative_heir_count_rejected(self):
+        self.assertEqual(calculate({"SON": -1}, "M").status, "INPUT ERROR")
+
+    def test_invalid_deceased_gender_rejected(self):
+        self.assertEqual(calculate({"SON": 1}, "X").status, "INPUT ERROR")
+
 class Estate(unittest.TestCase):
     def test_order_and_cap(self):
         net, w = net_estate(10000, 500, 1500, 5000)   # after = 8000, cap 8000/3
@@ -87,6 +96,18 @@ class Estate(unittest.TestCase):
         out = allocate_cents(F(100), fr); self.assertEqual(sum(out.values()), 100)
     def test_debts_exceed(self):
         net, w = net_estate(1000, 0, 2000, 0); self.assertEqual(net, 0); self.assertTrue(w["DEBTS_EXCEED_ESTATE"])
+
+    def test_negative_estate_inputs_stop_calculation(self):
+        for values in [
+            (-100, 0, 0, 0),
+            (1000, -100, 0, 0),
+            (1000, 0, -100, 0),
+            (1000, 0, 0, -100),
+        ]:
+            with self.subTest(values=values):
+                net, warnings = net_estate(*values)
+                self.assertEqual(net, 0)
+                self.assertTrue(warnings["NEGATIVE_INPUT"])
 
 if __name__ == "__main__":
     unittest.main()

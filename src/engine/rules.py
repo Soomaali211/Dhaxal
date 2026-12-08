@@ -58,6 +58,8 @@ def _validate(n: Dict[str, int], gender: str) -> List[str]:
             errs.append(f"NEGATIVE_OR_FRACTION:{c}")
         if c in MAX_COUNT and v > MAX_COUNT[c]:
             errs.append(f"TOO_MANY:{c}")
+    if gender not in ("M", "F"):
+        errs.append("INVALID_GENDER")
     if gender == "M" and n["HUSBAND"] > 0:
         errs.append("HUSBAND_OF_MALE")
     if gender == "F" and n["WIFE"] > 0:
@@ -71,8 +73,22 @@ def calculate(counts: Dict[str, int], deceased_gender: str,
     """deceased_gender: 'M' or 'F'.
     treasury_orderly: True/False/None (None = not answered).
     other_agnates: True = uncles/nephews/cousins/patron exist, False = none, None = not answered."""
-    n = {c: int(counts.get(c, 0)) for c in HEIR_CODES}
-    errs = _validate(n, deceased_gender)
+    n = {}
+    input_errs = []
+    for c in HEIR_CODES:
+        value = counts.get(c, 0)
+        try:
+            number = F(str(value))
+            if number < 0 or number.denominator != 1:
+                input_errs.append(f"NEGATIVE_OR_FRACTION:{c}")
+                n[c] = 0
+            else:
+                n[c] = int(number)
+        except (ValueError, TypeError, ZeroDivisionError):
+            input_errs.append(f"INVALID_COUNT:{c}")
+            n[c] = 0
+
+    errs = input_errs + _validate(n, deceased_gender)
     if errs:
         hs = [HeirResult(c, n[c], "NONE", F(0), False, "INPUT_ERROR") for c in HEIR_CODES]
         return Result("INPUT ERROR", hs, errors=errs)

@@ -90,6 +90,7 @@ T = {
                   "الوصية تزيد عن الثلث: لم تُطبَّق (تحتاج إجازة الورثة).",
                   "Bequest exceeds 1/3: not applied (needs the heirs' consent)."),
     "w_debts": ("Daymuhu wuu ka badan yihiin hantida.", "الديون تستغرق التركة.", "Debts exceed the estate."),
+    "w_negative_input": ("Gelinta hantidu ma noqon karto tiro taban. Xisaabinta waa la joojiyay.", "لا يجوز إدخال مبالغ سالبة. تم إيقاف الحساب.", "Estate amounts cannot be negative. Calculation was stopped."),
     "total": ("Wadarta la qaybiyay", "المجموع الموزع", "Total distributed"),
     "history": ("Taariikhda", "السجل", "History"),
 }

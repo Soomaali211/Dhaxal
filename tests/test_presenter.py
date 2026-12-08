@@ -8,6 +8,21 @@ def st(counts, gender="M", **kw):
          "treasury": False, "agnates": False}; d.update(kw); return d
 
 class P(unittest.TestCase):
+    def test_fractional_heir_count_is_rejected(self):
+        v = build_result(st({"SON": 1.5}), "so")
+        self.assertFalse(v["ok"])
+        self.assertEqual(v["level"], "error")
+        self.assertEqual(v["status_code"], "INPUT ERROR")
+        self.assertEqual(v["rows"], [])
+
+    def test_negative_estate_stops_distribution(self):
+        v = build_result(st({"SON": 1}, gross=-100), "so")
+        self.assertFalse(v["ok"])
+        self.assertEqual(v["level"], "error")
+        self.assertEqual(v["status_code"], "INPUT ERROR")
+        self.assertEqual(v["rows"], [])
+
+
     def test_every_entered_heir_listed_even_blocked(self):
         v = build_result(st({"SON": 1, "FULL_BRO": 2, "WIFE": 1}), "so")
         codes = [r["code"] for r in v["rows"]]

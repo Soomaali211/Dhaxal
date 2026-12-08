@@ -164,6 +164,8 @@ class App:
         net, warn = net_estate(self.s["gross"], self.s["funeral"], self.s["debts"], self.s["bequest"])
         warns = ([self.txt(self.T("w_bequest"), 12, AMBER_FG)] if warn["BEQUEST_OVER_THIRD"] else []) + \
                 ([self.txt(self.T("w_debts"), 12, AMBER_FG)] if warn["DEBTS_EXCEED_ESTATE"] else [])
+        if warn["NEGATIVE_INPUT"]:
+            warns.insert(0, self.txt(self.T("w_negative_input"), 12, AMBER_FG))
         K = ft.KeyboardType.NUMBER
         return [
             self.section([self.txt(self.T("deceased"), 13, MUTED), self.field("name", self.T("name")),
